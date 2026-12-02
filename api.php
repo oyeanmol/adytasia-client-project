@@ -37,7 +37,7 @@ if (current_local_user() !== null) {
 											</tr>
 											<tr>
 												<td>API URL</td>
-												<td>http://localhost:8080/api/v2</td>
+												<td><?php echo e(SITE_URL); ?>/api/v2</td>
 											</tr>
 																						<tr>
 												<td>Response format</td>

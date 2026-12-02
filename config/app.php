@@ -1,15 +1,24 @@
 <?php
 /**
- * Adytasia.net local application configuration.
+ * Adytasia.net application configuration.
  */
 
+$scheme = 'http';
+if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+    $scheme = strtolower(trim(explode(',', (string) $_SERVER['HTTP_X_FORWARDED_PROTO'])[0]));
+} elseif (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+    $scheme = 'https';
+}
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8080';
+$detectedUrl = $scheme . '://' . $host;
+
 define('SITE_NAME', 'ADYTASIA');
-define('SITE_URL', 'http://localhost:8080');
+define('SITE_URL', rtrim((string) (getenv('APP_URL') ?: $detectedUrl), '/'));
 define('WHATSAPP_NUMBER', '918302405949');
 define('GA_MEASUREMENT_ID', 'G-CVCHS7Y6ZL');
 define('GETSITECONTROL_ID', 'g4dqn08w');
 define('BACKEND_AUTH_AVAILABLE', true);
 
-// Optional localhost Google reCAPTCHA credentials via environment variables
+// Optional Google reCAPTCHA credentials via environment variables
 define('RECAPTCHA_SITE_KEY', getenv('RECAPTCHA_SITE_KEY') ?: '');
 define('RECAPTCHA_SECRET_KEY', getenv('RECAPTCHA_SECRET_KEY') ?: '');
