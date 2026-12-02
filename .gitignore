@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Live SQLite database (contains user records; schema.sql is tracked)
+database/*.sqlite
+database/*.sqlite-*
+data/
+uploads/
+
+# Runtime caches, logs, and temporary files
+*.log
+*.tmp
+__pycache__/
+.pytest_cache/
+node_modules/
+.docker/
+
+# Local backup archives
+*.zip
+*.tar.gz
