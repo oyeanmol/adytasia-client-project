@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/functions.php';
 
 $pageTitle = 'API';
-$canonicalUrl = 'https://adytasia.net/api';
+$canonicalUrl = SITE_URL . '/api';
 $activeNav = '';
 $preloadHeroSign = false;
 $includeSigninModule = false;

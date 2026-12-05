@@ -27,8 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $accNotice = 'Local 2FA secret generated: ' . $secret . '. Enter any 6-digit code in the approval form to enable 2FA locally.';
     } elseif ($action === '2fa_approve') {
         $code = trim((string) ($_POST['code'] ?? ''));
-        if (strlen($code) < 6) {
-            $accNotice = 'Please enter a 6-digit verification code.';
+        if (!preg_match('/^\d{6}$/', $code)) {
+            $accNotice = 'Please enter a valid 6-digit numeric verification code.';
         } else {
             $pdo->prepare('UPDATE users SET twofa_enabled = 1 WHERE id = :uid')->execute([':uid' => (int) $authUser['id']]);
             $authUser = get_user_record((int) $authUser['id']);
@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $pdo->prepare('UPDATE users SET password_hash = :ph WHERE id = :uid')
                 ->execute([':ph' => password_hash($newP, PASSWORD_DEFAULT), ':uid' => (int) $authUser['id']]);
+            session_regenerate_id(true);
             $accNoticeType = 'success';
             $accNotice = 'Password updated successfully.';
         }

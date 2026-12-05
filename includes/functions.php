@@ -6,7 +6,22 @@
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/db.php';
 
+@ini_set('display_errors', '0');
+@ini_set('log_errors', '1');
+
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower(trim(explode(',', (string) $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) === 'https');
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.cookie_httponly', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -108,20 +123,97 @@ function register_local_user(string $username, string $email, string $whatsapp, 
 }
 
 /**
+ * Return best-effort client IP address for rate limiting.
+ */
+function fgh_client_ip(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+}
+
+/**
+ * Ensure the lightweight SQLite rate_limits table exists.
+ */
+function fgh_ensure_rate_limit_table(PDO $pdo): void
+{
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, reset_at INTEGER NOT NULL)');
+}
+
+/**
+ * Return true if the bucket is currently within allowed attempts.
+ */
+function fgh_rate_limit_check(string $bucket, int $maxAttempts): bool
+{
+    $pdo = get_db();
+    fgh_ensure_rate_limit_table($pdo);
+    $stmt = $pdo->prepare('SELECT attempts, reset_at FROM rate_limits WHERE bucket = :b LIMIT 1');
+    $stmt->execute([':b' => $bucket]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        return true;
+    }
+    if ((int) $row['reset_at'] < time()) {
+        $pdo->prepare('DELETE FROM rate_limits WHERE bucket = :b')->execute([':b' => $bucket]);
+        return true;
+    }
+    return (int) $row['attempts'] < $maxAttempts;
+}
+
+/**
+ * Record a rate-limited event in SQLite.
+ */
+function fgh_rate_limit_hit(string $bucket, int $windowSeconds): void
+{
+    $pdo = get_db();
+    fgh_ensure_rate_limit_table($pdo);
+    $now = time();
+    $stmt = $pdo->prepare('SELECT attempts, reset_at FROM rate_limits WHERE bucket = :b LIMIT 1');
+    $stmt->execute([':b' => $bucket]);
+    $row = $stmt->fetch();
+    if (!$row || (int) $row['reset_at'] < $now) {
+        $pdo->prepare('INSERT OR REPLACE INTO rate_limits (bucket, attempts, reset_at) VALUES (:b, 1, :r)')
+            ->execute([':b' => $bucket, ':r' => $now + $windowSeconds]);
+    } else {
+        $pdo->prepare('UPDATE rate_limits SET attempts = attempts + 1 WHERE bucket = :b')
+            ->execute([':b' => $bucket]);
+    }
+}
+
+/**
+ * Clear a rate-limit bucket on successful authentication.
+ */
+function fgh_rate_limit_clear(string $bucket): void
+{
+    $pdo = get_db();
+    fgh_ensure_rate_limit_table($pdo);
+    $pdo->prepare('DELETE FROM rate_limits WHERE bucket = :b')->execute([':b' => $bucket]);
+}
+
+/**
  * Authenticate a local user against SQLite with password_verify().
  */
 function authenticate_local_user(string $username, string $password): array
 {
+    $bucket = 'login:' . fgh_client_ip() . ':' . strtolower(trim($username));
+    if (!fgh_rate_limit_check($bucket, 10)) {
+        return [false, 'Too many failed login attempts. Please wait 15 minutes and try again.'];
+    }
+
     $pdo = get_db();
-    $stmt = $pdo->prepare('SELECT id, username, email, password_hash, balance, api_key FROM users WHERE username = :u OR email = :u LIMIT 1');
+    $stmt = $pdo->prepare('SELECT * FROM users WHERE username = :u OR email = :u LIMIT 1');
     $stmt->execute([':u' => $username]);
     $user = $stmt->fetch();
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
+        fgh_rate_limit_hit($bucket, 900);
         return [false, 'Invalid username or password.'];
     }
+    if (($user['status'] ?? 'active') === 'suspended') {
+        return [false, 'Your account has been suspended. Please contact support.'];
+    }
 
+    fgh_rate_limit_clear($bucket);
     session_regenerate_id(true);
+    $_SESSION['last_activity'] = time();
     $_SESSION['user'] = [
         'id' => (int) $user['id'],
         'username' => $user['username'],
@@ -199,7 +291,16 @@ function complete_password_reset(string $rawToken, string $newPassword): array
  */
 function current_local_user(): ?array
 {
-    return isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
+    if (!isset($_SESSION['user']) || !is_array($_SESSION['user'])) {
+        return null;
+    }
+    $maxIdle = 7200; // 2 hours
+    if (isset($_SESSION['last_activity']) && (time() - (int) $_SESSION['last_activity']) > $maxIdle) {
+        $_SESSION = [];
+        return null;
+    }
+    $_SESSION['last_activity'] = time();
+    return $_SESSION['user'];
 }
 
 /**
@@ -207,13 +308,18 @@ function current_local_user(): ?array
  */
 function require_local_auth(): array
 {
+    if (!headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+    }
     $sessionUser = current_local_user();
     if ($sessionUser === null || empty($sessionUser['id'])) {
         header('Location: /');
         exit;
     }
     $record = get_user_record((int) $sessionUser['id']);
-    if ($record === null) {
+    if ($record === null || ($record['status'] ?? 'active') === 'suspended') {
         $_SESSION = [];
         header('Location: /');
         exit;
@@ -227,9 +333,12 @@ function require_local_auth(): array
 function get_user_record(int $userId): ?array
 {
     $pdo = get_db();
-    $stmt = $pdo->prepare('SELECT id, username, email, whatsapp, balance, api_key, language, timezone, twofa_secret, twofa_enabled, created_at FROM users WHERE id = :id LIMIT 1');
+    $stmt = $pdo->prepare('SELECT * FROM users WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => $userId]);
     $row = $stmt->fetch();
+    if ($row) {
+        unset($row['password_hash'], $row['twofa_secret']);
+    }
     return $row ?: null;
 }
 

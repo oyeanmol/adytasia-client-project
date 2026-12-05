@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/functions.php';
 
 $pageTitle = 'Services';
-$canonicalUrl = 'https://adytasia.net/services';
+$canonicalUrl = SITE_URL . '/services';
 $activeNav = 'services';
 $preloadHeroSign = false;
 $includeSigninModule = false;
@@ -14470,6 +14470,9 @@ View
 </div>
 </div>
 </div></div></div>
+<script type="text/javascript">
+window.modules.siteServices = {"quickOrderAction":"/services","quickOrderUrl":"/","translations":{"create_order":"Create order"}};
+</script>
 <?php
 if (current_local_user() !== null) {
     require __DIR__ . '/includes/auth_footer.php';

@@ -33,20 +33,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ticketNotice = 'Please enter both subject and message.';
         } else {
             $attachmentPath = '';
-            if (!empty($_FILES['attachment']['name']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
-                $ext = strtolower(pathinfo((string) $_FILES['attachment']['name'], PATHINFO_EXTENSION));
-                $allowed = ['png', 'jpg', 'jpeg', 'gif', 'pdf', 'txt'];
-                if (in_array($ext, $allowed, true) && $_FILES['attachment']['size'] <= 2 * 1024 * 1024) {
-                    $upDir = __DIR__ . '/uploads/tickets';
-                    if (!is_dir($upDir)) {
-                        mkdir($upDir, 0755, true);
+            $uploadInvalid = false;
+            if (!empty($_FILES['attachment']['name'])) {
+                if ((int) $_FILES['attachment']['error'] !== UPLOAD_ERR_OK) {
+                    $uploadInvalid = true;
+                    $ticketNotice = 'File upload failed. Please try again.';
+                } else {
+                    $ext = strtolower(pathinfo((string) $_FILES['attachment']['name'], PATHINFO_EXTENSION));
+                    $mimeMap = [
+                        'png' => ['image/png'],
+                        'jpg' => ['image/jpeg'],
+                        'jpeg' => ['image/jpeg'],
+                        'gif' => ['image/gif'],
+                        'pdf' => ['application/pdf'],
+                        'txt' => ['text/plain'],
+                    ];
+                    $finfo = function_exists('finfo_open') ? finfo_open(FILEINFO_MIME_TYPE) : false;
+                    $detectedMime = $finfo ? (string) finfo_file($finfo, $_FILES['attachment']['tmp_name']) : '';
+                    if ($finfo) {
+                        finfo_close($finfo);
                     }
-                    $fname = 'tk_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-                    if (move_uploaded_file($_FILES['attachment']['tmp_name'], $upDir . '/' . $fname)) {
-                        $attachmentPath = 'uploads/tickets/' . $fname;
+                    if (!isset($mimeMap[$ext]) || (int) $_FILES['attachment']['size'] > 2 * 1024 * 1024 || ($detectedMime !== '' && !in_array($detectedMime, $mimeMap[$ext], true))) {
+                        $uploadInvalid = true;
+                        $ticketNotice = 'Invalid attachment. Allowed types: PNG, JPG, GIF, PDF, TXT (max 2MB).';
+                    } else {
+                        $upDir = __DIR__ . '/uploads/tickets';
+                        if (!is_dir($upDir)) {
+                            mkdir($upDir, 0755, true);
+                        }
+                        $fname = 'tk_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                        if (move_uploaded_file($_FILES['attachment']['tmp_name'], $upDir . '/' . $fname)) {
+                            $attachmentPath = 'uploads/tickets/' . $fname;
+                        }
                     }
                 }
             }
+            if (!$uploadInvalid) {
             $pdo->beginTransaction();
             try {
                 $pdo->prepare("INSERT INTO tickets (user_id, subject, status) VALUES (:uid, :sub, 'Pending')")
@@ -62,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->rollBack();
                 }
                 $ticketNotice = 'Unable to create ticket.';
+            }
             }
         }
     }

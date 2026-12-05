@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/functions.php';
 
 $pageTitle = 'Privacy Policy';
-$canonicalUrl = 'https://adytasia.net/privacy-policy';
+$canonicalUrl = SITE_URL . '/privacy-policy';
 $activeNav = '';
 $preloadHeroSign = false;
 $includeSigninModule = false;
@@ -14,9 +14,9 @@ require __DIR__ . '/includes/header.php';
     <div class="row">
         <div class="col-12">
             <div class="text-block__description">
-                                    <h1 class="text-center"><span style="text-align: CENTER"><strong style="font-weight: bold">Adytasia.net Privacy Policy (India Data Protection Compliance)</strong></span></h1>
+                                    <h1 class="text-center"><span style="text-align: CENTER"><strong style="font-weight: bold">FameGrowHub Privacy Policy (India Data Protection Compliance)</strong></span></h1>
 <p><strong style="font-weight: bold">Last Updated:</strong> [1 April 2025]</p>
-<p>Welcome to Adytasia.net ("Site", "we", "us", "our"). We provide <strong style="font-weight: bold">SMM Panel services</strong> and are committed to protecting the privacy and security of our users' ("user", "you", "your") personal data. This Privacy Policy outlines our practices concerning the collection, use, disclosure, processing, and protection of your information, conducted in accordance with applicable data protection laws in <strong style="font-weight: bold">India</strong>, including the IT Act, 2000 and its rules (specifically the IT Rules, 2011 regarding Sensitive Personal Data or Information), and the principles enshrined in the Digital Personal Data Protection Act, 2023 (DPDPA).</p>
+<p>Welcome to FameGrowHub ("Site", "we", "us", "our"). We provide <strong style="font-weight: bold">SMM Panel services</strong> and are committed to protecting the privacy and security of our users' ("user", "you", "your") personal data. This Privacy Policy outlines our practices concerning the collection, use, disclosure, processing, and protection of your information, conducted in accordance with applicable data protection laws in <strong style="font-weight: bold">India</strong>, including the IT Act, 2000 and its rules (specifically the IT Rules, 2011 regarding Sensitive Personal Data or Information), and the principles enshrined in the Digital Personal Data Protection Act, 2023 (DPDPA).</p>
 <p>Our commitment to being the <strong style="font-weight: bold">best SMM panel</strong> extends to upholding your privacy rights diligently, regardless of whether you use our <strong style="font-weight: bold">cheapest SMM panel</strong> options or premium services. Your access to and use of our services signifies your acceptance of this Privacy Policy and your <strong style="font-weight: bold">consent</strong> to our data practices as described herein. If you do not agree, please do not access or use our services.</p>
 <p><strong style="font-weight: bold">1. Lawful Basis and Consent</strong></p>
 <p>We collect and process your personal data based on:</p>
@@ -52,7 +52,7 @@ require __DIR__ . '/includes/header.php';
   <li><strong style="font-weight: bold">With Consent:</strong> To third parties where you have provided explicit consent.</li>
   <li><strong style="font-weight: bold">Service Providers:</strong> To trusted third-party vendors (e.g., payment processors, hosting providers) who process data on our behalf under strict confidentiality agreements and only for the purposes outlined. We ensure they adhere to reasonable security practices.</li>
   <li><strong style="font-weight: bold">Legal Obligations:</strong> If required by law, regulation, legal process, or governmental request applicable in <strong style="font-weight: bold">India</strong>.</li>
-  <li><strong style="font-weight: bold">Protection of Rights:</strong> To protect the rights, property, or safety of Adytasia.net, our users, or the public as required or permitted by law.</li>
+  <li><strong style="font-weight: bold">Protection of Rights:</strong> To protect the rights, property, or safety of FameGrowHub, our users, or the public as required or permitted by law.</li>
   <li><strong style="font-weight: bold">Business Transfers:</strong> In connection with a merger, acquisition, or sale of assets, ensuring the acquiring entity adheres to this policy or provides notice of changes.</li>
   <li><strong style="font-weight: bold">Cross-Border Transfer:</strong> If personal data is transferred outside of <strong style="font-weight: bold">India</strong>, we will ensure such transfers comply with the requirements of applicable Indian data protection laws, potentially relying on adequacy decisions or contractual clauses ensuring appropriate data protection standards.</li>
 </ul>
@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
 <p>In compliance with the IT Rules, 2011, we have appointed a Grievance Officer to address your concerns regarding data privacy and the processing of your information. You can contact the Grievance Officer at:</p>
 <ul>
   <li><strong style="font-weight: bold">Grievance Officer Name:</strong> [Deepak Solanki]</li>
-  <li><strong style="font-weight: bold">Email:</strong> [adytasia@gmail.com]</li>
+  <li><strong style="font-weight: bold">Email:</strong> [support@famegrowhub.com]</li>
   <li><strong style="font-weight: bold">Contact Address:</strong> [+91 8302405949]</li>
 </ul>
 <p>We aim to resolve grievances expeditiously and within the timelines stipulated by law.</p>
@@ -90,7 +90,7 @@ require __DIR__ . '/includes/header.php';
 <p><strong style="font-weight: bold">14. Contact Us</strong></p>
 <p>For any questions about this Privacy Policy, our data practices, or to exercise your rights (other than lodging a formal grievance, for which you should contact the Grievance Officer), please contact us:</p>
 <ul>
-  <li>Via Email: [adytasia@gmail.com]</li>
+  <li>Via Email: [support@famegrowhub.com]</li>
   <li>Via our Contact Form: [Check the Contact us page]</li>
   <li><strong style="font-weight: bold">Via Phone:</strong> Utilize our unique <strong style="font-weight: bold">Call Support</strong> for direct assistance with your privacy-related inquiries: [+91 8302405949]</li>
 </ul>

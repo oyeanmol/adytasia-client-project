@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $massNotice = 'Please enter at least one order line in format: service_id | link | quantity';
     } else {
         $pdo = get_db();
-        $lines = array_filter(preg_split('/\r\n|\r|\n/', $rawLines), fn($l) => trim($l) !== '');
+        $lines = array_slice(array_filter(preg_split('/\r\n|\r|\n/', $rawLines), fn($l) => trim($l) !== ''), 0, 100);
         $parsed = [];
         $totalCharge = 0.0;
         $errors = [];
@@ -48,17 +48,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($errors)) {
             $massNotice = implode(' | ', array_slice($errors, 0, 5));
         } else {
-            $pdo->beginTransaction();
+            $pdo->exec('BEGIN IMMEDIATE');
             try {
-                $balStmt = $pdo->prepare('SELECT balance FROM users WHERE id = :uid LIMIT 1');
-                $balStmt->execute([':uid' => (int) $authUser['id']]);
-                $bal = (float) $balStmt->fetchColumn();
-                if ($bal < $totalCharge) {
-                    $pdo->rollBack();
+                $updBal = $pdo->prepare('UPDATE users SET balance = ROUND(balance - :c, 4) WHERE id = :uid AND balance >= :c');
+                $updBal->execute([':c' => $totalCharge, ':uid' => (int) $authUser['id']]);
+                if ($updBal->rowCount() !== 1) {
+                    $pdo->exec('ROLLBACK');
                     $massNotice = 'Insufficient balance for mass order ($' . number_format($totalCharge, 4) . ' required).';
                 } else {
-                    $pdo->prepare('UPDATE users SET balance = ROUND(balance - :c, 4) WHERE id = :uid')
-                        ->execute([':c' => $totalCharge, ':uid' => (int) $authUser['id']]);
                     foreach ($parsed as $item) {
                         $pdo->prepare(
                             "INSERT INTO orders (user_id, service_id, link, quantity, charge, start_count, remains, status)
@@ -80,15 +77,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ':amt' => -$totalCharge,
                         ':dsc' => 'Mass order (' . count($parsed) . ' orders)',
                     ]);
-                    $pdo->commit();
+                    $pdo->exec('COMMIT');
                     $authUser = get_user_record((int) $authUser['id']);
                     $massNoticeType = 'success';
                     $massNotice = count($parsed) . ' orders placed locally! Total charge: $' . number_format($totalCharge, 4) . '.';
                 }
             } catch (Throwable $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
+                try { $pdo->exec('ROLLBACK'); } catch (Throwable $_) {}
+                error_log('massorder error: ' . $e->getMessage());
                 $massNotice = 'Error processing mass order.';
             }
         }

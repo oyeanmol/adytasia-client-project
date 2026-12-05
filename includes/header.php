@@ -2,9 +2,9 @@
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/functions.php';
 
-$pageTitle = $pageTitle ?? 'The only SMM Panel with CALL SUPPORT 24/7 with cheapest SMM Service Rates';
-$pageKeywords = $pageKeywords ?? "best SMM panel,best smm panel for instagram,best smm panel for youtube,best smm panel for youtube subscribers,best smm panel for youtube,best smm panel for instagram,best smm panel for youtube watchtime,best smm panel for youtube views,buy youtube subscribers,buy instagram followers";
-$pageDescription = $pageDescription ?? "Adytasia.net: World's cheapest, stable & most trusted SMM Panel. Get reliable services & exclusive Call Support no other panel offers! Grow your presence today, YouTube Subscribers, Watchtime, Instagram Followers, Likes, Facebook Followers anything, we have the best to meet your needs";
+$pageTitle = $pageTitle ?? 'FameGrowHub — Premium SMM Panel | Fast & Reliable Services';
+$pageKeywords = $pageKeywords ?? "FameGrowHub, best SMM panel, smm panel for instagram, smm panel for youtube, buy youtube subscribers, buy instagram followers";
+$pageDescription = $pageDescription ?? "FameGrowHub: Premium SMM Panel for Instagram, YouTube, Facebook, Telegram and more. Fast, reliable and affordable social media marketing services.";
 $canonicalUrl = $canonicalUrl ?? 'https://adytasia.net/';
 $activeNav = $activeNav ?? 'signin';
 $preloadHeroSign = $preloadHeroSign ?? false;
@@ -22,12 +22,9 @@ $assetPrefix = $assetPrefix ?? '';
   <meta name="google-site-verification" content="" />
   <meta name="format-detection" content="telephone=no">
 
-      <link rel="shortcut icon" type="image/ico" href="<?php echo e($assetPrefix); ?>assets/images/473x6xf9n7dycuan.ico" />
-    <link rel="icon" type="image/png" sizes="192x192" href="<?php echo e($assetPrefix); ?>assets/images/473x6xf9n7dycuan.ico" />
-    <link rel="icon" type="image/png" sizes="512x512" href="<?php echo e($assetPrefix); ?>assets/images/473x6xf9n7dycuan.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo e($assetPrefix); ?>assets/images/473x6xf9n7dycuan.ico" />
-    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo e($assetPrefix); ?>assets/images/473x6xf9n7dycuan.ico" />
-    <link rel="apple-touch-icon" href="<?php echo e($assetPrefix); ?>assets/images/473x6xf9n7dycuan.ico" />
+      <link rel="shortcut icon" type="image/jpeg" href="<?php echo e($assetPrefix); ?>assets/images/famegrowhub-logo.jpg" />
+    <link rel="icon" type="image/jpeg" href="<?php echo e($assetPrefix); ?>assets/images/famegrowhub-logo.jpg" />
+    <link rel="apple-touch-icon" href="<?php echo e($assetPrefix); ?>assets/images/famegrowhub-logo.jpg" />
   
   <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
   <!--[if lt IE 9]>
@@ -83,6 +80,7 @@ $assetPrefix = $assetPrefix ?? '';
 
       <link rel="stylesheet" type="text/css" href="<?php echo e($assetPrefix); ?>assets/css/m0naujb08qy393ux.css">
       <link rel="stylesheet" type="text/css" href="<?php echo e($assetPrefix); ?>assets/css/niu2apj536dtr3s2.css">
+      <link rel="stylesheet" type="text/css" href="<?php echo e($assetPrefix); ?>assets/css/famegrowhub.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/famegrowhub.css'); ?>">
     <script>
     window.modules = {};
   </script>
@@ -99,8 +97,9 @@ $assetPrefix = $assetPrefix ?? '';
                       <div class="navbar-public__header">
                         <div class="sidebar-block__top-brand">
                                                                                 <div class="component-navbar-logo">
-                              <a href="/">
-                                <img src="<?php echo e($assetPrefix); ?>assets/images/3y0syjaktp1xsffz.png" class="sidebar-block__top-logo" style="aspect-ratio: auto 1200 / 300" alt="" title="">
+                              <a href="/" class="d-inline-flex align-items-center" style="gap: 11px; text-decoration: none; white-space: nowrap;">
+                                <img src="<?php echo e($assetPrefix); ?>assets/images/famegrowhub-logo.jpg" alt="FameGrowHub" style="width: 42px; height: 42px; border-radius: 11px; border: 1.5px solid #FFC928; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 12px rgba(133, 0, 255, 0.45);">
+                                <span style="font-size: 19px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.2px;">FameGrow<span style="color: #FFC928;">Hub</span></span>
                               </a>
                             </div>
                                                   </div>
@@ -146,5 +145,5 @@ $assetPrefix = $assetPrefix ?? '';
     <div class="wrapper-content__body">
       <!-- Main variables *content* -->
 <?php if ($preloadHeroSign): ?>
-      <link rel="preload" as="image" href="assets/images/sign.png" fetchpriority="high">
+      <link rel="preload" as="image" href="<?php echo e($assetPrefix); ?>assets/images/fgh-hero-bg.jpg" fetchpriority="high">
 <?php endif; ?>

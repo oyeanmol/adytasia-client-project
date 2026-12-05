@@ -5,6 +5,9 @@
 
 require_once __DIR__ . '/../includes/db.php';
 
+@ini_set('display_errors', '0');
+@ini_set('log_errors', '1');
+
 header('Content-Type: application/json; charset=utf-8');
 
 function api_json($data, int $status = 200): void
@@ -35,12 +38,35 @@ if ($apiKey === '') {
 }
 
 $pdo = get_db();
-$userStmt = $pdo->prepare('SELECT id, username, balance FROM users WHERE api_key = :k LIMIT 1');
+$pdo->exec('CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, reset_at INTEGER NOT NULL)');
+$apiBucket = 'apiv2:' . ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+$rlStmt = $pdo->prepare('SELECT attempts, reset_at FROM rate_limits WHERE bucket = :b LIMIT 1');
+$rlStmt->execute([':b' => $apiBucket]);
+$rlRow = $rlStmt->fetch();
+if ($rlRow && (int) $rlRow['reset_at'] >= time() && (int) $rlRow['attempts'] >= 20) {
+    api_json(['error' => 'Too many invalid API requests. Try again later.'], 429);
+}
+
+$userStmt = $pdo->prepare('SELECT * FROM users WHERE api_key = :k LIMIT 1');
 $userStmt->execute([':k' => $apiKey]);
 $user = $userStmt->fetch();
 
 if (!$user) {
+    $now = time();
+    if (!$rlRow || (int) $rlRow['reset_at'] < $now) {
+        $pdo->prepare('INSERT OR REPLACE INTO rate_limits (bucket, attempts, reset_at) VALUES (:b, 1, :r)')
+            ->execute([':b' => $apiBucket, ':r' => $now + 300]);
+    } else {
+        $pdo->prepare('UPDATE rate_limits SET attempts = attempts + 1 WHERE bucket = :b')
+            ->execute([':b' => $apiBucket]);
+    }
     api_json(['error' => 'Invalid API key'], 401);
+}
+if (($user['status'] ?? 'active') === 'suspended' || (isset($user['api_enabled']) && (int) $user['api_enabled'] === 0)) {
+    api_json(['error' => 'API access disabled for this account'], 403);
+}
+if ($rlRow) {
+    $pdo->prepare('DELETE FROM rate_limits WHERE bucket = :b')->execute([':b' => $apiBucket]);
 }
 
 $userId = (int) $user['id'];
@@ -108,19 +134,14 @@ switch ($action) {
         $totalRuns = ($runs !== null && $runs > 1) ? $runs : 1;
         $charge = round(((float) $service['rate'] / 1000.0) * $quantity * $totalRuns, 4);
 
-        $pdo->beginTransaction();
+        $pdo->exec('BEGIN IMMEDIATE');
         try {
-            $balStmt = $pdo->prepare('SELECT balance FROM users WHERE id = :uid LIMIT 1');
-            $balStmt->execute([':uid' => $userId]);
-            $currentBalance = (float) $balStmt->fetchColumn();
-
-            if ($currentBalance < $charge) {
-                $pdo->rollBack();
+            $updBal = $pdo->prepare('UPDATE users SET balance = ROUND(balance - :c, 4) WHERE id = :uid AND balance >= :c');
+            $updBal->execute([':c' => $charge, ':uid' => $userId]);
+            if ($updBal->rowCount() !== 1) {
+                $pdo->exec('ROLLBACK');
                 api_json(['error' => 'Not enough funds on balance'], 400);
             }
-
-            $updBal = $pdo->prepare('UPDATE users SET balance = ROUND(balance - :c, 4) WHERE id = :uid');
-            $updBal->execute([':c' => $charge, ':uid' => $userId]);
 
             $insOrder = $pdo->prepare(
                 'INSERT INTO orders (user_id, service_id, link, quantity, runs, interval_minutes, comments, usernames, answer_number, charge, start_count, remains, status)
@@ -154,12 +175,11 @@ switch ($action) {
                 ':st' => 'Completed',
             ]);
 
-            $pdo->commit();
+            $pdo->exec('COMMIT');
             api_json(['order' => $orderId]);
         } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
+            try { $pdo->exec('ROLLBACK'); } catch (Throwable $_) {}
+            error_log('api v2 add error: ' . $e->getMessage());
             api_json(['error' => 'Unable to place order'], 500);
         }
 
@@ -262,7 +282,7 @@ switch ($action) {
             $stmt = $pdo->prepare('SELECT o.id, o.status, s.cancel FROM orders o JOIN services s ON s.id = o.service_id WHERE o.id = :oid AND o.user_id = :uid LIMIT 1');
             $stmt->execute([':oid' => $oid, ':uid' => $userId]);
             $o = $stmt->fetch();
-            if (!$o || !$o['cancel']) {
+            if (!$o || !$o['cancel'] || in_array($o['status'], ['Completed', 'Canceled'], true)) {
                 $res[] = ['order' => $oid, 'cancel' => ['error' => 'Cancel is not available for this order']];
             } else {
                 $upd = $pdo->prepare("UPDATE orders SET status = 'Canceled' WHERE id = :oid AND user_id = :uid");

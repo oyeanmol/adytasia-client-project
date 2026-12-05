@@ -31,94 +31,111 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Sign up - ADYTASIA';
-$canonicalUrl = 'https://adytasia.net/signup';
+$pageTitle = 'Sign up - FameGrowHub';
+$canonicalUrl = SITE_URL . '/signup';
 $activeNav = 'signup';
 $preloadHeroSign = false;
 $includeSigninModule = false;
 
 require __DIR__ . '/includes/header.php';
 ?>
-<div id="block_105"><div class="block-bg"></div><div class="container"><div class="text-block-with-card ">
-    <div class="row">
-        <div class="col-12">
-            <div class="component_card_1">
-                <div class="card">
-                    <div class="text-block__description">
-                                                    <h4 class="text-center"><span style="text-align: CENTER"><strong style="font-weight: bold">🚫Don't use </strong></span><span style="color: var(--color-id-217)"><span style="text-align: CENTER"><strong style="font-weight: bold">SPACE</strong></span></span><span style="text-align: CENTER"><strong style="font-weight: bold"> in user name else you will not be able to </strong></span><span style="color: var(--color-id-218)"><span style="text-align: CENTER"><strong style="font-weight: bold">SIGNUP</strong></span></span></h4>
-                                            </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div></div></div><div id="block_53"><div class="block-bg"></div><div class="container"><div class="sign-in">
-    <div class="row sign-up-center-alignment">
-        <div class="col-lg-8">
-            <div class="component_card">
-                <div class="card">
-                    <?php if (!empty($formNotice)): ?>
-                        <div class="alert alert-<?php echo e($formNoticeType); ?> mb-3" role="alert">
-                            <?php echo e($formNotice); ?>
-                        </div>
-                    <?php endif; ?>
-                    <form action="" method="post">
-                        <div>
-                                                                                                                                                <div class="component_form_group">
-                                    <div class="">
-                                        <div class="form-group">
-                                            <label for="login" class="control-label">Username</label>
-                                            <input type="text" class="form-control" id="login" value="" name="RegistrationForm[login]" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                                            <div class="component_form_group">
-                                    <div class="">
-                                        <div class="form-group">
-                                            <label for="email" class="control-label">Email</label>
-                                            <input type="email" class="form-control" id="email" value="" name="RegistrationForm[email]" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                                            <div class="component_form_group">
-                                    <div class="">
-                                        <div class="form-group">
-                                            <label for="whatsapp" class="control-label">WhatsApp</label>
-                                            <input type="text" class="form-control" id="whatsapp" value="" name="RegistrationForm[whatsapp]" >
-                                        </div>
-                                    </div>
-                                </div>
-                                                            <div class="component_form_group">
-                                    <div class="">
-                                        <div class="form-group">
-                                            <label for="password" class="control-label">Password</label>
-                                            <input type="password" class="form-control" id="password" value="" name="RegistrationForm[password]" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                                            <div class="component_form_group">
-                                    <div class="">
-                                        <div class="form-group">
-                                            <label for="password_again" class="control-label">Confirm password</label>
-                                            <input type="password" class="form-control" id="password_again" value="" name="RegistrationForm[password_again]" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                                                                </div>
+<section id="block_53" class="fgh-auth-section">
+    <div class="fgh-auth-stage">
+        <div class="fgh-auth-orbit" aria-hidden="true"></div>
+        <div class="fgh-auth-float fgh-auth-float--ig" aria-hidden="true"><img src="/assets/images/icons/instagram.svg" alt=""></div>
+        <div class="fgh-auth-float fgh-auth-float--yt" aria-hidden="true"><img src="/assets/images/icons/youtube.svg" alt=""></div>
+        <div class="fgh-auth-float fgh-auth-float--fb" aria-hidden="true"><img src="/assets/images/icons/facebook.svg" alt=""></div>
+        <div class="fgh-auth-float fgh-auth-float--tg" aria-hidden="true"><img src="/assets/images/icons/telegram.svg" alt=""></div>
 
-                        <input type="hidden" name="_csrf" value="<?php echo e(get_csrf_token()); ?>">
-                        <div class="component_button_submit">
-                            <div class="form-group">
-                                <div class="">
-                                    <button type="submit" class="btn btn-block btn-big-primary">Sign up</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-center">Already have an account?<a href="/" class="sign-up-center-signin-link">Sign in</a></div>
-                    </form>
-                </div>
+        <div class="fgh-auth-card fgh-auth-card--wide">
+            <div class="fgh-auth-brand">
+                <img src="/assets/images/famegrowhub-logo.jpg" alt="FameGrowHub Logo" class="fgh-auth-logo">
+                <div class="fgh-auth-brand-name">FameGrow<span>Hub</span></div>
+                <div class="fgh-auth-brand-sub">Premium SMM Panel</div>
             </div>
+
+            <div class="fgh-auth-heading">
+                <h1>Create <span>Account</span></h1>
+                <p>Do not use spaces in your username</p>
+            </div>
+
+            <?php if (!empty($formNotice)): ?>
+                <div class="alert alert-<?php echo e($formNoticeType); ?> mb-3" role="alert">
+                    <?php echo e($formNotice); ?>
+                </div>
+            <?php endif; ?>
+
+            <form action="" method="post">
+                <div class="form-group mb-3">
+                    <label for="login" class="control-label">Username</label>
+                    <div class="fgh-auth-input-wrap">
+                        <i class="far fa-user fgh-auth-input-icon" aria-hidden="true"></i>
+                        <input type="text" class="form-control" id="login" value="" name="RegistrationForm[login]" placeholder="Username (no spaces)" autocomplete="username" required>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="email" class="control-label">Email</label>
+                    <div class="fgh-auth-input-wrap">
+                        <i class="far fa-envelope fgh-auth-input-icon" aria-hidden="true"></i>
+                        <input type="email" class="form-control" id="email" value="" name="RegistrationForm[email]" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="whatsapp" class="control-label">WhatsApp</label>
+                    <div class="fgh-auth-input-wrap">
+                        <i class="fab fa-whatsapp fgh-auth-input-icon" aria-hidden="true"></i>
+                        <input type="text" class="form-control" id="whatsapp" value="" name="RegistrationForm[whatsapp]" placeholder="WhatsApp number (optional)">
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="password" class="control-label">Password</label>
+                    <div class="fgh-auth-input-wrap">
+                        <i class="far fa-lock fgh-auth-input-icon" aria-hidden="true"></i>
+                        <input type="password" class="form-control" id="password" value="" name="RegistrationForm[password]" placeholder="Password" autocomplete="new-password" required>
+                        <button type="button" class="fgh-auth-eye-btn" aria-label="Toggle password visibility" onclick="var p=document.getElementById('password'); var i=this.querySelector('i'); if(p.type==='password'){p.type='text';i.className='far fa-eye-slash';}else{p.type='password';i.className='far fa-eye';}">
+                            <i class="far fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="password_again" class="control-label">Confirm Password</label>
+                    <div class="fgh-auth-input-wrap">
+                        <i class="far fa-lock fgh-auth-input-icon" aria-hidden="true"></i>
+                        <input type="password" class="form-control" id="password_again" value="" name="RegistrationForm[password_again]" placeholder="Confirm password" autocomplete="new-password" required>
+                        <button type="button" class="fgh-auth-eye-btn" aria-label="Toggle confirm password visibility" onclick="var p=document.getElementById('password_again'); var i=this.querySelector('i'); if(p.type==='password'){p.type='text';i.className='far fa-eye-slash';}else{p.type='password';i.className='far fa-eye';}">
+                            <i class="far fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <?php if (defined('RECAPTCHA_SITE_KEY') && RECAPTCHA_SITE_KEY !== ''): ?>
+                    <div class="form-group mb-3">
+                        <div class="g-recaptcha" data-sitekey="<?php echo e(RECAPTCHA_SITE_KEY); ?>"></div>
+                    </div>
+                <?php endif; ?>
+
+                <input type="hidden" name="_csrf" value="<?php echo e(get_csrf_token()); ?>">
+                <button type="submit" class="btn btn-big-primary fgh-auth-submit mt-2">
+                    <i class="fas fa-user-plus" aria-hidden="true"></i> Sign Up
+                </button>
+
+                <div class="fgh-auth-footer-link">
+                    Already have an account? <a href="/">Sign In</a>
+                </div>
+            </form>
         </div>
     </div>
-</div></div></div>
+
+    <div class="fgh-auth-trust-strip">
+        <div class="fgh-trust-item"><i class="fas fa-bolt" aria-hidden="true"></i><span>Instant Delivery</span></div>
+        <div class="fgh-trust-item"><i class="fas fa-headset" aria-hidden="true"></i><span>24/7 Support</span></div>
+        <div class="fgh-trust-item"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>Secure &amp; Reliable</span></div>
+        <div class="fgh-trust-item"><i class="fas fa-tag" aria-hidden="true"></i><span>Best Prices</span></div>
+    </div>
+</section>
 <?php
 require __DIR__ . '/includes/footer.php';

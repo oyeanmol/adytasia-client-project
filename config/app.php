@@ -5,14 +5,18 @@
 
 $scheme = 'http';
 if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
-    $scheme = strtolower(trim(explode(',', (string) $_SERVER['HTTP_X_FORWARDED_PROTO'])[0]));
+    $candScheme = strtolower(trim(explode(',', (string) $_SERVER['HTTP_X_FORWARDED_PROTO'])[0]));
+    if (in_array($candScheme, ['http', 'https'], true)) {
+        $scheme = $candScheme;
+    }
 } elseif (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
     $scheme = 'https';
 }
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8080';
+$rawHost = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost:8080');
+$host = preg_match('/^[a-zA-Z0-9.\-:]+$/', $rawHost) ? $rawHost : 'localhost:8080';
 $detectedUrl = $scheme . '://' . $host;
 
-define('SITE_NAME', 'ADYTASIA');
+define('SITE_NAME', 'FameGrowHub');
 define('SITE_URL', rtrim((string) (getenv('APP_URL') ?: $detectedUrl), '/'));
 define('WHATSAPP_NUMBER', '918302405949');
 define('GA_MEASUREMENT_ID', 'G-CVCHS7Y6ZL');

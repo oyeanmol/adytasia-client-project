@@ -14,8 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!verify_csrf_token($csrf)) {
         $fundsNotice = 'Invalid security token. Please refresh and try again.';
-    } elseif ($amount <= 0) {
-        $fundsNotice = 'Please enter a valid deposit amount greater than 0.';
+    } elseif (!is_finite($amount) || $amount <= 0 || $amount > 100000) {
+        $fundsNotice = 'Please enter a valid deposit amount between $0.01 and $100,000.00.';
     } else {
         $pdo->beginTransaction();
         try {
@@ -48,7 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            $fundsNotice = 'Error recording deposit: ' . $e->getMessage();
+            error_log('addfunds error: ' . $e->getMessage());
+            $fundsNotice = 'Unable to record deposit right now. Please try again.';
         }
     }
 }

@@ -7,7 +7,7 @@ $assetPrefix = $assetPrefix ?? '';
     <div class="wrapper-content__footer">
        <div id="block_42"><div class="block-bg"></div><div class="container-fluid"><div class="footer ">
     <div class="component-footer__public-copyright text-center position-relative">
-                    <p class="text-center"><a target="_self" href="/terms"><span style="text-align: CENTER">Terms</span></a><span style="text-align: CENTER"> &nbsp;&nbsp;&nbsp;&nbsp;© ADYTASIA (All Rights Reserved) &nbsp;&nbsp;&nbsp;</span><a target="_self" href="/refund-policy"><span style="text-align: CENTER">Refund Policy</span></a></p>
+                    <p class="text-center"><a target="_self" href="/terms"><span style="text-align: CENTER">Terms</span></a><span style="text-align: CENTER"> &nbsp;&nbsp;&nbsp;&nbsp;© FameGrowHub (All Rights Reserved) &nbsp;&nbsp;&nbsp;</span><a target="_self" href="/refund-policy"><span style="text-align: CENTER">Refund Policy</span></a></p>
             </div>
 </div></div></div>     </div>
   </div>

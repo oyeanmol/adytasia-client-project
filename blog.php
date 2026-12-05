@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/functions.php';
 
 $pageTitle = 'Blog';
-$canonicalUrl = 'https://adytasia.net/blog';
+$canonicalUrl = SITE_URL . '/blog';
 $activeNav = 'blog';
 $preloadHeroSign = false;
 $includeSigninModule = false;

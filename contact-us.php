@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
 
-$pageTitle = 'Contact Adytasia';
-$canonicalUrl = 'https://adytasia.net/contact-us';
+$pageTitle = 'Contact FameGrowHub';
+$canonicalUrl = SITE_URL . '/contact-us';
 $activeNav = 'contact';
 $preloadHeroSign = false;
 $includeSigninModule = false;
@@ -31,7 +31,7 @@ require __DIR__ . '/includes/header.php';
 <p><br></p>
 <h2>📲 Get in Touch!</h2>
 <p>📞 <strong style="font-weight: bold">Call/WhatsApp:</strong> <a target="_self" href="tel:+918302405949">+91 8302405949</a><br>
-📧 <strong style="font-weight: bold">Email:</strong> <a target="_self" href="mailto:adytasia@gmail.com">adytasia@gmail.com</a></p>
+📧 <strong style="font-weight: bold">Email:</strong> <a target="_self" href="mailto:support@famegrowhub.com">support@famegrowhub.com</a></p>
 <p>Whether you need the <strong style="font-weight: bold">cheapest SMM panel for Instagram followers</strong>, <strong style="font-weight: bold">best SMM panel for YouTube watch time</strong>, or the <strong style="font-weight: bold">cheapest SMM panel in the world</strong>, we have everything covered!</p>
 <p><br></p>
 <h2>📌 Services We Offer:</h2>
